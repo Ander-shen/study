@@ -883,6 +883,14 @@ small { display: block; font-size: 12px; color: var(--muted); font-weight: 400; 
 }
 
 /* 日语学习 */
+.jp-blank {
+  display: inline-block;
+  width: 2.8em;
+  height: 1em;
+  margin: 0 0.15em;
+  border-bottom: 2px solid #7f5a70;
+  vertical-align: -0.12em;
+}
 .project-card.theme-pink { border-left-color: #e85d9b; }
 .project-card.theme-pink .project-icon { background: #fdeaf3; color: #c83f7a; }
 .home-hero.theme-green { background: linear-gradient(145deg, #083d57, #0a5a68 55%, #12805f); }
@@ -920,6 +928,14 @@ small { display: block; font-size: 12px; color: var(--muted); font-weight: 400; 
 .jp-section-icon { display: flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 10px; background: #fdeaf3; color: #c83f7a; font-size: 13px; font-weight: 800; }
 .jp-section-head h2 { font-size: 18px; }
 .jp-section-head small { margin-top: 1px; font-size: 10px; }
+.jp-tense-table { margin-bottom: 12px; overflow: hidden; border-radius: 14px; background: #fff; box-shadow: var(--shadow); }
+.jp-tense-row { display: grid; grid-template-columns: 0.8fr 1fr 1.8fr; gap: 8px; padding: 10px 12px; border-top: 1px solid #eef3f9; font-size: 10px; line-height: 1.55; }
+.jp-tense-row:first-child { border-top: 0; }
+.jp-tense-head { background: #fbf2f7; color: #8e5c75; font-size: 9px; font-weight: 700; }
+.jp-tense-row strong { color: #c83f7a; font-size: 10px; }
+.jp-tense-row span { color: #5c6e84; }
+.jp-tense-row em { color: #3e4e63; font-style: normal; }
+.jp-tense-row em small { margin-top: 2px; color: #96a2b1; font-size: 9px; }
 .jp-lessons { display: flex; flex-direction: column; gap: 9px; }
 .jp-lesson { padding: 15px; border-radius: 15px; background: #fff; box-shadow: var(--shadow); }
 .jp-lesson-head { display: flex; align-items: center; gap: 7px; }

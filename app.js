@@ -27,6 +27,11 @@
       .replace(/'/g, '&#39;');
   }
 
+  // 日语题目里的全角空格显示为明显的填空下划线
+  function formatJp(text) {
+    return esc(text).replace(/　/g, '<span class="jp-blank" aria-label="空格"></span>');
+  }
+
   function toast(message) {
     const root = document.getElementById('toast-root');
     root.innerHTML = '<div class="toast">' + esc(message) + '</div>';
@@ -186,7 +191,7 @@
         '<button class="action-card" data-action="go" data-href="#/wrongbook?category=japanese">' +
           '<span class="action-icon wrong">错</span><strong>错题复习</strong><small>' + wrong.length + ' 道待复习</small></button>' +
         '<button class="action-card" data-action="go" data-href="#/questions?category=japanese">' +
-          '<span class="action-icon bank">题</span><strong>试题库</strong><small>50 道 N5→N1 题目</small></button>'
+          '<span class="action-icon bank">题</span><strong>试题库</strong><small>' + category.bankCount + ' 道 N5→N1 题目</small></button>'
       : '<button class="action-card action-primary" data-action="start-exam" data-category="' + esc(category.id) + '">' +
           '<span class="action-icon">考</span><strong>开始考试</strong><small>' + category.questionCount + ' 题随机卷</small></button>' +
         '<button class="action-card" data-action="go" data-href="#/wrongbook?category=' + encodeURIComponent(category.id) + '">' +
@@ -244,7 +249,7 @@
       return '<article class="card question-card">' +
         '<div class="question-head"><span class="type-badge ' + (q.type === 'judge' ? 'judge' : '') + '">' + esc(q.typeName) + '</span>' +
           '<span class="q-cat">' + esc(category.shortName) + '</span></div>' +
-        '<h2 class="question-stem">' + esc(q.question) + '</h2>' +
+        '<h2 class="question-stem">' + formatJp(q.question) + '</h2>' +
         '<button class="expand-btn" data-action="toggle-question" data-key="' + esc(key) + '">' +
           (expanded ? '收起答案' : '查看选项与答案') + '<span class="' + (expanded ? 'chevron up' : 'chevron') + '">⌄</span></button>' +
         (expanded ? '<div class="paper-options">' + options + '</div>' +
@@ -302,8 +307,16 @@
           }).join('') + '</div>' +
         '</article>';
       }).join('');
+      const tenseTable = section.id === 'tense' && Array.isArray(J.tenseTable)
+        ? '<div class="jp-tense-table"><div class="jp-tense-row jp-tense-head"><span>形式</span><span>用法</span><span>例句</span></div>' +
+          J.tenseTable.map(function (row) {
+            return '<div class="jp-tense-row"><strong>' + esc(row.form) + '</strong><span>' + esc(row.usage) + '</span>' +
+              '<em>' + esc(row.example) + '<small>' + esc(row.meaning) + '</small></em></div>';
+          }).join('') + '</div>'
+        : '';
       return '<section class="jp-section"><div class="jp-section-head"><span class="jp-section-icon">' + esc(section.icon) + '</span>' +
         '<div><h2>' + esc(section.title) + '</h2><small>' + esc(section.intro) + '</small></div></div>' +
+        tenseTable +
         '<div class="jp-lessons">' + cards + '</div></section>';
     }).join('');
 
@@ -311,7 +324,7 @@
         '<div class="hero-kicker">JAPANESE LEARNING</div><h1>日语学习</h1>' +
         '<p>语法、时态、敬语、动漫常用词、追星常用词，按 N5→N1 逐级加难。</p>' +
         '<div class="jp-hero-stats"><div><strong>N5→N1</strong><span>5 个等级</span></div>' +
-          '<div><strong>50</strong><span>分级题目</span></div><div><strong>6</strong><span>学习板块</span></div></div>' +
+          '<div><strong>' + (J.totalQuestions || 0) + '</strong><span>分级题目</span></div><div><strong>6</strong><span>学习板块</span></div></div>' +
       '</section>' +
       '<div class="jp-level-tabs"><span>学习难度</span>' +
         '<button class="type-chip ' + (level === 'all' ? 'active' : '') + '" data-action="jp-level" data-level="all">全部</button>' +
@@ -321,7 +334,7 @@
       '</div>' +
       '<div class="section-title"><h2>N5 → N1 分级考试</h2><span>点击开始</span></div>' +
       '<div class="jp-level-grid">' + levelCards + '</div>' +
-      '<div class="jp-tip"><strong>学习顺序建议</strong><span>N5 入门 → N4 动词变形 → N3 被动使役 → N2 书面语 → N1 惯用语。每级先做 10 题，再回到下方语法卡片复习。</span></div>' +
+      '<div class="jp-tip"><strong>学习顺序建议</strong><span>N5 入门 → N4 动词变形 → N3 被动使役 → N2 书面语 → N1 惯用语。每级先做 20 题，再回到下方语法卡片复习。</span></div>' +
       (lessons || '<div class="empty-state"><div class="empty-title">这个等级暂无内容</div></div>') +
       '<div class="jp-sources"><strong>参考与延伸</strong>' + (J.sources || []).map(function (source) {
         return '<a href="' + esc(source.url) + '" target="_blank" rel="noopener">' + esc(source.label) + '</a>';
@@ -344,7 +357,7 @@
           '<span class="wrong-cat">' + esc(item.categoryName) + '</span></div>' +
           '<div class="wrong-head-right"><span class="wrong-times">错 ' + item.wrongCount + ' 次</span>' +
           '<button class="text-btn danger" data-action="remove-wrong" data-key="' + esc(item.key) + '">移除</button></div></div>' +
-        '<h2 class="wrong-stem">' + esc(item.question) + '</h2>' +
+        '<h2 class="wrong-stem">' + formatJp(item.question) + '</h2>' +
         '<div class="wrong-tags"><span class="tag tag-wrong">你的答案：' + esc(item.userAnswerText) + '</span>' +
           '<span class="tag tag-right">正确答案：' + esc(item.correctText) + '</span></div>' +
         '<button class="expand-btn" data-action="toggle-wrong" data-key="' + esc(item.key) + '">' +
@@ -500,7 +513,7 @@
     const content = header + '<main class="exam-main"><section class="question-card">' +
       '<div class="question-head"><span class="type-badge ' + (q.type === 'judge' ? 'judge' : '') + '">' + esc(q.typeName) + '</span>' +
         '<span class="question-no">第 <strong>' + (exam.current + 1) + '</strong> / ' + exam.questions.length + ' 题</span></div>' +
-      '<h1 class="question-stem">' + esc(q.question) + '</h1>' +
+      '<h1 class="question-stem">' + formatJp(q.question) + '</h1>' +
       '<p class="question-tip">' + (q.type === 'judge' ? '判断题 · 请判断下列说法是否正确' : '单选题 · 每题只有一个正确答案') + '</p>' +
       '<div class="options">' + options + '</div></section><p class="exam-hint">选择答案后可点击“下一题”，已答题目可随时返回修改</p></main>' +
       '<footer class="exam-footer"><button class="btn btn-ghost exam-nav" data-action="exam-prev" ' + (exam.current === 0 ? 'disabled' : '') + '>上一题</button>' +
@@ -580,7 +593,7 @@
     const previewHtml = preview.map(function (q, index) {
       const options = q.options || [];
       return '<div class="preview-row"><span class="preview-no">' + (index + 1) + '</span><div class="preview-main">' +
-        '<div class="preview-q">' + esc(q.question) + '</div><div class="preview-tags">' +
+        '<div class="preview-q">' + formatJp(q.question) + '</div><div class="preview-tags">' +
           '<span class="tag tag-wrong">你答：' + esc(typeof q.userAnswer === 'number' ? (options[q.userAnswer] || '—') : '未作答') + '</span>' +
           '<span class="tag tag-right">正确：' + esc(options[q.answer] || '—') + '</span></div></div></div>';
     }).join('');
@@ -653,7 +666,7 @@
     const cards = list.map(function (q) {
       return '<article class="card paper-card"><div class="paper-head"><div><span class="type-badge ' + (q.type === 'judge' ? 'judge' : '') + '">' + esc(q.typeName) + '</span>' +
         '<span class="paper-cat">' + esc(q.categoryName) + '</span></div><span class="paper-status ' + (q.isCorrect ? 'correct' : 'wrong') + '">' + q.status + '</span></div>' +
-        '<h2 class="paper-stem">' + esc(q.question) + '</h2><div class="paper-options">' + q.options.map(function (opt) {
+        '<h2 class="paper-stem">' + formatJp(q.question) + '</h2><div class="paper-options">' + q.options.map(function (opt) {
           return '<div class="paper-option ' + opt.cls + '"><span class="paper-letter">' + opt.letter + '</span>' +
             '<span class="paper-option-text">' + esc(opt.text) + '</span>' +
             (opt.cls === 'correct' ? '<span class="option-tag">正确答案</span>' : opt.cls === 'wrong' ? '<span class="option-tag wrong">你的选择</span>' : '') + '</div>';
