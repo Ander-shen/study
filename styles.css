@@ -726,47 +726,6 @@ small { display: block; font-size: 12px; color: var(--muted); font-weight: 400; 
 .home-help { padding: 18px 8px 0; color: #93a0b0; font-size: 11px; line-height: 1.7; text-align: center; }
 .home-help .link-btn { margin-left: 3px; font-size: 11px; }
 
-/* 判断题专项 */
-.judge-banner { display: flex; align-items: center; width: 100%; margin-top: 10px; padding: 13px 14px; border: 1px solid #dbe8f8; border-radius: 16px; background: linear-gradient(135deg, #f4f9ff, #fff); box-shadow: var(--shadow); text-align: left; }
-.judge-banner-icon { display: flex; flex: 0 0 auto; align-items: center; justify-content: center; width: 38px; height: 38px; margin-right: 10px; border-radius: 11px; background: var(--blue); color: #fff; font-size: 15px; font-weight: 800; }
-.judge-banner-main { display: flex; flex: 1; flex-direction: column; min-width: 0; }
-.judge-banner-main strong { color: var(--ink); font-size: 14px; }
-.judge-banner-main small { margin-top: 2px; color: #8190a2; font-size: 10px; }
-.judge-banner-arrow { color: #9aabbd; font-size: 22px; }
-.judge-hero { padding: 20px; border-radius: 22px; background: linear-gradient(145deg, #0b3b66, #0a4d86 55%, #0b63ce); color: #fff; box-shadow: 0 14px 32px rgba(9,54,96,0.22); }
-.judge-hero .hero-kicker { color: rgba(255,255,255,0.45); }
-.judge-hero h1 { margin-top: 4px; font-size: 24px; }
-.judge-hero p { margin-top: 3px; color: rgba(255,255,255,0.62); font-size: 11px; }
-.judge-stats { display: flex; flex-wrap: wrap; gap: 8px 0; margin-top: 15px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.12); }
-.judge-stats > div { display: flex; flex: 1; flex-direction: column; min-width: 25%; }
-.judge-stats strong { font-family: "DIN Alternate", sans-serif; font-size: 21px; font-weight: 800; line-height: 1.1; }
-.judge-stats .green { color: #8ef0b7; }
-.judge-stats .red { color: #ffb2a7; }
-.judge-stats .muted { color: rgba(255,255,255,0.7); }
-.judge-stats span { margin-top: 2px; color: rgba(255,255,255,0.45); font-size: 9px; }
-.judge-tools { margin-top: 12px; }
-.judge-filters { display: flex; flex-wrap: wrap; gap: 6px; }
-.judge-search { display: flex; gap: 7px; margin-top: 9px; }
-.judge-search input { flex: 1; min-width: 0; height: 40px; padding: 0 11px; border: 1px solid var(--line); border-radius: 10px; background: #fff; outline: 0; font-size: 12px; }
-.judge-search button { flex: 0 0 62px; border: 0; border-radius: 10px; background: var(--blue); color: #fff; font-size: 12px; font-weight: 600; }
-.judge-count { display: flex; align-items: center; justify-content: space-between; padding: 13px 3px 8px; color: #8b99aa; font-size: 10px; }
-.judge-count strong { color: var(--ink); font-size: 13px; }
-.judge-count .link-btn { font-size: 10px; }
-.judge-table-wrap { overflow: hidden; border-radius: 14px; background: #fff; box-shadow: var(--shadow); }
-.judge-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
-.judge-table th { padding: 10px 9px; background: #f2f7fd; color: #728197; font-size: 10px; font-weight: 600; text-align: left; }
-.judge-table th:first-child { width: 48px; text-align: center; }
-.judge-table th:last-child { width: 62px; text-align: center; }
-.judge-table td { padding: 11px 9px; border-top: 1px solid #eef3f9; vertical-align: top; }
-.judge-no { color: #8b99aa; font-family: "DIN Alternate", monospace; font-size: 11px; text-align: center; }
-.judge-question { color: #2b3d55; font-size: 12px; line-height: 1.65; word-break: break-word; }
-.judge-answer { text-align: center; }
-.judge-badge { display: inline-flex; align-items: center; justify-content: center; min-width: 32px; height: 23px; padding: 0 7px; border-radius: 6px; font-size: 11px; font-weight: 700; }
-.judge-badge.right { background: #e7f7ee; color: #12834a; }
-.judge-badge.wrong { background: #fdecea; color: #c54137; }
-.judge-badge.unknown { background: #f1f4f8; color: #8b99aa; font-size: 9px; }
-.judge-empty { padding: 30px 0; color: #98a5b5; font-size: 12px; text-align: center; }
-
 /* 手机：类型首页/选择页为单列 */
 .landing-layout,
 .home-layout {
@@ -912,22 +871,6 @@ small { display: block; font-size: 12px; color: var(--muted); font-weight: 400; 
     font-size: 15px;
   }
 
-  .judge-banner {
-    margin-top: 14px;
-    padding: 16px 18px;
-  }
-
-  .judge-table-wrap {
-    max-height: 620px;
-    overflow: auto;
-  }
-
-  .judge-table thead th {
-    position: sticky;
-    top: 0;
-    z-index: 1;
-  }
-
   .exam-shell {
     max-width: 720px;
     margin: 0 auto;
@@ -937,4 +880,65 @@ small { display: block; font-size: 12px; color: var(--muted); font-weight: 400; 
   .answer-sheet {
     max-width: 720px;
   }
+}
+
+/* 日语学习 */
+.project-card.theme-pink { border-left-color: #e85d9b; }
+.project-card.theme-pink .project-icon { background: #fdeaf3; color: #c83f7a; }
+.home-hero.theme-green { background: linear-gradient(145deg, #083d57, #0a5a68 55%, #12805f); }
+.home-hero.theme-orange { background: linear-gradient(145deg, #4a2b10, #8a4f11 55%, #d98212); }
+.home-hero.theme-pink { background: linear-gradient(145deg, #5b1d42, #a32c69 52%, #ec6aa6); }
+.jp-hero { padding: 22px 20px; border-radius: 24px; background: linear-gradient(145deg, #5b1d42, #a32c69 52%, #ec6aa6); color: #fff; box-shadow: 0 14px 32px rgba(91,29,66,0.22); }
+.jp-hero .hero-kicker { color: rgba(255,255,255,0.5); letter-spacing: 2px; }
+.jp-hero h1 { margin-top: 5px; font-size: 27px; }
+.jp-hero p { margin-top: 4px; color: rgba(255,255,255,0.72); font-size: 12px; line-height: 1.6; }
+.jp-hero-stats { display: flex; margin-top: 16px; padding-top: 13px; border-top: 1px solid rgba(255,255,255,0.16); }
+.jp-hero-stats > div { display: flex; flex: 1; flex-direction: column; }
+.jp-hero-stats strong { font-family: "DIN Alternate", sans-serif; font-size: 20px; font-weight: 800; line-height: 1.15; }
+.jp-hero-stats span { margin-top: 2px; color: rgba(255,255,255,0.5); font-size: 9px; }
+.jp-level-tabs { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+.jp-level-tabs > span { margin-right: 2px; color: #8b99aa; font-size: 10px; }
+.jp-level-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+.jp-level-card { display: flex; flex-direction: column; align-items: flex-start; padding: 14px 13px; border: 0; border-radius: 15px; background: #fff; box-shadow: var(--shadow); text-align: left; }
+.jp-level-card:nth-child(5) { grid-column: 1 / -1; }
+.jp-level-top { display: flex; align-items: center; justify-content: space-between; width: 100%; margin-bottom: 7px; }
+.jp-level-code { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 26px; border-radius: 7px; background: #fdeaf3; color: #c83f7a; font-family: "DIN Alternate", sans-serif; font-size: 12px; font-weight: 800; }
+.jp-level-arrow { color: #b2bdca; font-size: 9px; }
+.jp-level-card strong { color: var(--ink); font-size: 14px; }
+.jp-level-card small { margin-top: 2px; color: #8b99aa; font-size: 9px; line-height: 1.45; }
+.jp-level-meta { margin-top: 8px; color: #c83f7a; font-size: 9px; font-weight: 600; }
+.jp-level-card.jp-theme-N5 .jp-level-code { background: #e7f7ee; color: #12834a; }
+.jp-level-card.jp-theme-N4 .jp-level-code { background: #e8f1fb; color: #0b63ce; }
+.jp-level-card.jp-theme-N3 .jp-level-code { background: #fff4df; color: #b46a00; }
+.jp-level-card.jp-theme-N2 .jp-level-code { background: #f0e9ff; color: #6d3fc4; }
+.jp-level-card.jp-theme-N1 .jp-level-code { background: #fdeaf3; color: #c83f7a; }
+.jp-tip { display: flex; gap: 9px; margin-top: 12px; padding: 11px 13px; border-radius: 11px; background: #fff9ed; color: #8a641f; font-size: 10px; line-height: 1.6; }
+.jp-tip strong { flex: 0 0 auto; font-size: 10px; }
+.jp-tip span { color: #9a763a; }
+.jp-section { margin-top: 22px; }
+.jp-section-head { display: flex; align-items: center; gap: 9px; margin: 0 3px 10px; }
+.jp-section-icon { display: flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 10px; background: #fdeaf3; color: #c83f7a; font-size: 13px; font-weight: 800; }
+.jp-section-head h2 { font-size: 18px; }
+.jp-section-head small { margin-top: 1px; font-size: 10px; }
+.jp-lessons { display: flex; flex-direction: column; gap: 9px; }
+.jp-lesson { padding: 15px; border-radius: 15px; background: #fff; box-shadow: var(--shadow); }
+.jp-lesson-head { display: flex; align-items: center; gap: 7px; }
+.jp-level-tag { flex: 0 0 auto; padding: 2px 6px; border-radius: 5px; background: #f0e9ff; color: #6d3fc4; font-family: "DIN Alternate", sans-serif; font-size: 9px; font-weight: 700; }
+.jp-lesson h3 { color: var(--ink); font-size: 14px; line-height: 1.45; }
+.jp-lesson p { margin-top: 7px; color: #4d6077; font-size: 12px; line-height: 1.75; }
+.jp-examples { margin-top: 9px; padding: 9px 11px; border-radius: 9px; background: #fbf7fa; }
+.jp-example { padding: 4px 0; color: #98617b; font-size: 11px; line-height: 1.65; }
+.jp-example + .jp-example { border-top: 1px dashed #f0dbe6; }
+.jp-sources { margin-top: 22px; padding: 13px 14px; border-radius: 12px; background: #fff; box-shadow: var(--shadow); }
+.jp-sources strong { display: block; margin-bottom: 5px; color: #7c8a9c; font-size: 10px; }
+.jp-sources a { display: block; padding: 4px 0; color: var(--blue); font-size: 10px; line-height: 1.5; text-decoration: underline; }
+
+@media (min-width: 900px) {
+  .jp-hero { padding: 28px 30px; }
+  .jp-level-grid { grid-template-columns: repeat(5, 1fr); }
+  .jp-level-card:nth-child(5) { grid-column: auto; }
+  .jp-section { margin-top: 28px; }
+  .jp-lessons { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .jp-lesson { padding: 18px; }
+  .jp-section-head h2 { font-size: 20px; }
 }

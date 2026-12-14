@@ -15,9 +15,7 @@
     qKeyword: '',
     qLimit: 20,
     qExpanded: {},
-    judgeFilter: 'all',
-    judgeKeyword: '',
-    judgeLimit: 50
+    jpLevel: 'all'
   };
 
   function esc(value) {
@@ -130,7 +128,7 @@
         '</div>' +
         '<div class="project-meta">' +
           '<span><strong>' + category.bankCount + '</strong> 题库</span>' +
-          '<span><strong>' + category.questionCount + '</strong> 题/卷</span>' +
+          '<span><strong>' + category.questionCount + '</strong> ' + (category.id === 'japanese' ? '题/级' : '题/卷') + '</span>' +
           '<span><strong>' + category.durationMinutes + '</strong> 分钟</span>' +
           '<span><strong>' + wrong + '</strong> 错题</span>' +
         '</div>' +
@@ -164,36 +162,42 @@
     const history = categoryHistory(category.id);
     const last = history[0];
     const points = KEYPOINTS[category.id] || [];
+    const isJapanese = category.id === 'japanese';
     const totalCorrect = history.reduce(function (sum, item) { return sum + (item.correctCount || 0); }, 0);
     const totalQuestions = history.reduce(function (sum, item) { return sum + (item.total || 0); }, 0);
     const accuracy = totalQuestions > 0 ? Math.round(totalCorrect / totalQuestions * 100) : null;
 
-    const hero = '<section class="home-hero">' +
+    const hero = '<section class="home-hero theme-' + esc(category.theme || 'blue') + '">' +
         '<div class="home-top"><div class="brand-mark">考</div><span class="type-pill">' + esc(category.shortName) + '</span></div>' +
         '<h1 class="home-title">' + esc(category.name) + '</h1>' +
         '<p class="home-sub">' + esc(category.subtitle) + ' · 选一个入口开始复习</p>' +
         '<div class="home-stats"><div><strong>' + category.bankCount + '</strong><span>题库</span></div>' +
-          '<div><strong>' + category.questionCount + '</strong><span>题/卷</span></div>' +
+          '<div><strong>' + category.questionCount + '</strong><span>' + (isJapanese ? '题/级' : '题/卷') + '</span></div>' +
           '<div><strong>' + wrong.length + '</strong><span>错题</span></div></div>' +
         '<div class="home-accuracy"><span>正确率</span><strong>' + (accuracy === null ? '—' : accuracy + '%') + '</strong>' +
           '<small>' + (history.length ? '累计答对 ' + totalCorrect + ' / ' + totalQuestions + ' 题' : '完成考试后显示') + '</small></div>' +
       '</section>';
 
-    const panel = '<div class="home-panel">' +
-      '<div class="action-grid">' +
-        '<button class="action-card action-primary" data-action="start-exam" data-category="' + esc(category.id) + '">' +
+    const actions = isJapanese
+      ? '<button class="action-card action-primary" data-action="go" data-href="#/japanese">' +
+          '<span class="action-icon">日</span><strong>日语学习</strong><small>语法 / 时态 / 敬语 / 动漫 / 追星</small></button>' +
+        '<button class="action-card" data-action="go" data-href="#/japanese">' +
+          '<span class="action-icon point">级</span><strong>N5→N1 考试</strong><small>5 个等级 · 逐级加难</small></button>' +
+        '<button class="action-card" data-action="go" data-href="#/wrongbook?category=japanese">' +
+          '<span class="action-icon wrong">错</span><strong>错题复习</strong><small>' + wrong.length + ' 道待复习</small></button>' +
+        '<button class="action-card" data-action="go" data-href="#/questions?category=japanese">' +
+          '<span class="action-icon bank">题</span><strong>试题库</strong><small>50 道 N5→N1 题目</small></button>'
+      : '<button class="action-card action-primary" data-action="start-exam" data-category="' + esc(category.id) + '">' +
           '<span class="action-icon">考</span><strong>开始考试</strong><small>' + category.questionCount + ' 题随机卷</small></button>' +
         '<button class="action-card" data-action="go" data-href="#/wrongbook?category=' + encodeURIComponent(category.id) + '">' +
           '<span class="action-icon wrong">错</span><strong>错题复习</strong><small>' + wrong.length + ' 道待复习</small></button>' +
         '<button class="action-card" data-action="go" data-href="#/keypoints?category=' + encodeURIComponent(category.id) + '">' +
           '<span class="action-icon point">点</span><strong>易错点</strong><small>' + points.length + ' 条高频考点</small></button>' +
         '<button class="action-card" data-action="go" data-href="#/questions?category=' + encodeURIComponent(category.id) + '">' +
-          '<span class="action-icon bank">题</span><strong>试题库</strong><small>' + category.bankCount + ' 道题目</small></button>' +
-      '</div>' +
-      '<button class="judge-banner" data-action="go" data-href="#/judge">' +
-        '<span class="judge-banner-icon">判</span>' +
-        '<span class="judge-banner-main"><strong>判断题专项</strong><small>811 道 · 按答案筛选对 / 错</small></span>' +
-        '<span class="judge-banner-arrow">›</span></button>' +
+          '<span class="action-icon bank">题</span><strong>试题库</strong><small>' + category.bankCount + ' 道题目</small></button>';
+
+    const panel = '<div class="home-panel">' +
+      '<div class="action-grid">' + actions + '</div>' +
       (last ? '<button class="card last-card" data-action="go" data-href="#/result">' +
         '<div class="card-head"><div><span class="tag">最近成绩</span><small>' + esc(last.date) + '</small></div><span class="card-link">查看 ›</span></div>' +
         '<div class="last-body"><strong class="last-score">' + last.score + '<small>分</small></strong>' +
@@ -265,6 +269,69 @@
     document.title = category.shortName + '试题库 · 考证刷题';
   }
 
+  // ---------- 日语学习 ----------
+
+  function renderJapanese() {
+    const J = window.JAPANESE_DATA || { levels: [], sections: [] };
+    const level = state.jpLevel || 'all';
+    const levels = J.levels || [];
+    const sections = (J.sections || []).map(function (section) {
+      return Object.assign({}, section, {
+        items: (section.items || []).filter(function (item) {
+          return level === 'all' || item.level === 'ALL' || item.level === level;
+        })
+      });
+    }).filter(function (section) { return section.items.length > 0; });
+
+    const levelCards = levels.map(function (item) {
+      return '<button class="jp-level-card jp-theme-' + esc(item.id) + '" data-action="start-exam" data-category="japanese" data-level="' + esc(item.id) + '">' +
+        '<div class="jp-level-top"><span class="jp-level-code">' + esc(item.label) + '</span><span class="jp-level-arrow">开始 ›</span></div>' +
+        '<strong>' + esc(item.name) + '</strong><small>' + esc(item.subtitle) + '</small>' +
+        '<span class="jp-level-meta">' + item.questionCount + ' 题 · ' + item.durationMinutes + ' 分钟</span>' +
+      '</button>';
+    }).join('');
+
+    const lessons = sections.map(function (section) {
+      const cards = section.items.map(function (item) {
+        return '<article class="jp-lesson">' +
+          '<div class="jp-lesson-head"><span class="jp-level-tag">' + esc(item.level === 'ALL' ? '通用' : item.level) + '</span>' +
+            '<h3>' + esc(item.title) + '</h3></div>' +
+          '<p>' + esc(item.body) + '</p>' +
+          '<div class="jp-examples">' + (item.examples || []).map(function (example) {
+            return '<div class="jp-example">' + esc(example) + '</div>';
+          }).join('') + '</div>' +
+        '</article>';
+      }).join('');
+      return '<section class="jp-section"><div class="jp-section-head"><span class="jp-section-icon">' + esc(section.icon) + '</span>' +
+        '<div><h2>' + esc(section.title) + '</h2><small>' + esc(section.intro) + '</small></div></div>' +
+        '<div class="jp-lessons">' + cards + '</div></section>';
+    }).join('');
+
+    const content = '<section class="jp-hero">' +
+        '<div class="hero-kicker">JAPANESE LEARNING</div><h1>日语学习</h1>' +
+        '<p>语法、时态、敬语、动漫常用词、追星常用词，按 N5→N1 逐级加难。</p>' +
+        '<div class="jp-hero-stats"><div><strong>N5→N1</strong><span>5 个等级</span></div>' +
+          '<div><strong>50</strong><span>分级题目</span></div><div><strong>6</strong><span>学习板块</span></div></div>' +
+      '</section>' +
+      '<div class="jp-level-tabs"><span>学习难度</span>' +
+        '<button class="type-chip ' + (level === 'all' ? 'active' : '') + '" data-action="jp-level" data-level="all">全部</button>' +
+        levels.map(function (item) {
+          return '<button class="type-chip ' + (level === item.id ? 'active' : '') + '" data-action="jp-level" data-level="' + esc(item.id) + '">' + esc(item.id) + '</button>';
+        }).join('') +
+      '</div>' +
+      '<div class="section-title"><h2>N5 → N1 分级考试</h2><span>点击开始</span></div>' +
+      '<div class="jp-level-grid">' + levelCards + '</div>' +
+      '<div class="jp-tip"><strong>学习顺序建议</strong><span>N5 入门 → N4 动词变形 → N3 被动使役 → N2 书面语 → N1 惯用语。每级先做 10 题，再回到下方语法卡片复习。</span></div>' +
+      (lessons || '<div class="empty-state"><div class="empty-title">这个等级暂无内容</div></div>') +
+      '<div class="jp-sources"><strong>参考与延伸</strong>' + (J.sources || []).map(function (source) {
+        return '<a href="' + esc(source.url) + '" target="_blank" rel="noopener">' + esc(source.label) + '</a>';
+      }).join('') + '</div>' +
+      '<div class="footer-note">日语内容按 JLPT N5→N1 学习顺序整理，例句为学习用原创示例。</div>';
+
+    app.innerHTML = page(content, { title: '日语学习', back: true });
+    document.title = '日语学习 · N5→N1';
+  }
+
   // ---------- 错题本 ----------
 
   function renderWrongbook(params) {
@@ -318,76 +385,29 @@
     document.title = category.shortName + '易错点 · 考证刷题';
   }
 
-  // ---------- 判断题专项 ----------
-
-  function renderJudge() {
-    const all = Array.isArray(window.JUDGE_DATA) ? window.JUDGE_DATA : [];
-    const rightCount = all.filter(function (q) { return q.answer === '对'; }).length;
-    const wrongCount = all.filter(function (q) { return q.answer === '错'; }).length;
-    const unknownCount = all.length - rightCount - wrongCount;
-    const keyword = state.judgeKeyword.trim().toLowerCase();
-    const filtered = all.filter(function (q) {
-      if (state.judgeFilter === 'right' && q.answer !== '对') {
-        return false;
-      }
-      if (state.judgeFilter === 'wrong' && q.answer !== '错') {
-        return false;
-      }
-      if (state.judgeFilter === 'unknown' && q.answer) {
-        return false;
-      }
-      if (keyword && q.question.toLowerCase().indexOf(keyword) === -1) {
-        return false;
-      }
-      return true;
-    });
-    const visible = filtered.slice(0, state.judgeLimit);
-    const rows = visible.map(function (q) {
-      const cls = q.answer === '对' ? 'right' : q.answer === '错' ? 'wrong' : 'unknown';
-      return '<tr class="judge-row">' +
-        '<td class="judge-no">' + q.number + '</td>' +
-        '<td class="judge-question">' + esc(q.question) + '</td>' +
-        '<td class="judge-answer"><span class="judge-badge ' + cls + '">' + esc(q.answerText) + '</span></td>' +
-      '</tr>';
-    }).join('');
-
-    const content = '<section class="judge-hero">' +
-        '<div class="hero-kicker">判断题专项</div><h1>判断题 811 道</h1>' +
-        '<p>点击筛选答案，快速查看“对”或“错”的题目。</p>' +
-        '<div class="judge-stats"><div><strong>' + all.length + '</strong><span>总题数</span></div>' +
-          '<div><strong class="green">' + rightCount + '</strong><span>答案：对</span></div>' +
-          '<div><strong class="red">' + wrongCount + '</strong><span>答案：错</span></div>' +
-          (unknownCount > 0 ? '<div><strong class="muted">' + unknownCount + '</strong><span>未识别</span></div>' : '') + '</div>' +
-      '</section>' +
-      '<div class="judge-tools"><div class="judge-filters">' +
-        '<button class="type-chip ' + (state.judgeFilter === 'all' ? 'active' : '') + '" data-action="judge-filter" data-filter="all">全部 ' + all.length + '</button>' +
-        '<button class="type-chip ' + (state.judgeFilter === 'right' ? 'active' : '') + '" data-action="judge-filter" data-filter="right">对 ' + rightCount + '</button>' +
-        '<button class="type-chip ' + (state.judgeFilter === 'wrong' ? 'active' : '') + '" data-action="judge-filter" data-filter="wrong">错 ' + wrongCount + '</button>' +
-        (unknownCount > 0 ? '<button class="type-chip ' + (state.judgeFilter === 'unknown' ? 'active' : '') + '" data-action="judge-filter" data-filter="unknown">未识别 ' + unknownCount + '</button>' : '') +
-      '</div>' +
-      '<form class="judge-search" data-form="judge-search"><input name="keyword" value="' + esc(state.judgeKeyword) + '" placeholder="搜索判断题">' +
-        '<button type="submit">搜索</button></form></div>' +
-      '<div class="judge-count">当前显示 <strong>' + filtered.length + '</strong> 道' +
-        '<button class="link-btn" data-action="export-judge">导出表格</button></div>' +
-      '<div class="judge-table-wrap"><table class="judge-table"><thead><tr><th>序号</th><th>判断题</th><th>答案</th></tr></thead>' +
-        '<tbody>' + (rows || '<tr><td colspan="3" class="judge-empty">没有符合条件的题目</td></tr>') + '</tbody></table></div>' +
-      (filtered.length > state.judgeLimit ? '<button class="load-more" data-action="judge-more">加载更多（还有 ' + (filtered.length - state.judgeLimit) + ' 道）</button>' :
-        (filtered.length > 0 ? '<div class="list-end">已经到底了</div>' : '')) +
-      '<div class="footer-note">答案来自图片 OCR 识别，个别字词可能有误差；正式考试以官方题库为准</div>';
-
-    app.innerHTML = page(content, { title: '判断题专项', back: true });
-    document.title = '判断题 811 · 考证刷题';
-    window.__JUDGE_FILTERED = filtered;
-  }
-
   // ---------- 考试 ----------
 
   function ensureExam(params) {
     if (state.exam) {
       return true;
     }
-    const mode = params.mode === 'wrong' ? 'wrong' : 'exam';
-    const category = categoryFromParams(params);
+    const level = params.level || '';
+    const mode = params.mode === 'wrong' ? 'wrong' : (level ? 'level' : 'exam');
+    let category = categoryFromParams(params);
+    if (category.id === 'japanese' && level) {
+      const subset = category.questions.filter(function (q) { return q.level === level; });
+      const levelInfo = (window.JAPANESE_DATA && window.JAPANESE_DATA.levels || []).filter(function (item) { return item.id === level; })[0];
+      if (subset.length > 0) {
+        category = Object.assign({}, category, {
+          questions: subset,
+          bankCount: subset.length,
+          questionCount: subset.length,
+          singleMin: subset.length,
+          singleMax: subset.length,
+          durationMinutes: levelInfo ? levelInfo.durationMinutes : category.durationMinutes
+        });
+      }
+    }
     let paper;
     if (mode === 'wrong') {
       const wrong = C.getWrongbook(category.id);
@@ -410,6 +430,7 @@
       category: category,
       categoryId: category.id,
       categoryName: category.name,
+      level: level,
       mode: mode,
       questions: paper,
       answers: paper.map(function () { return null; }),
@@ -510,7 +531,8 @@
     state.examTimer = null;
     const result = C.grade(exam.questions, exam.answers, exam.category.passScore || 60);
     result.mode = exam.mode;
-    result.modeText = exam.mode === 'wrong' ? '错题练习' : '模拟考试';
+    result.level = exam.level || '';
+    result.modeText = exam.mode === 'wrong' ? '错题练习' : (exam.level ? exam.level + ' 模拟考试' : '模拟考试');
     result.categoryId = exam.categoryId;
     result.categoryName = exam.categoryName;
     result.categoryTheme = exam.category.theme || 'blue';
@@ -529,6 +551,7 @@
       correctCount: result.correctCount,
       passed: result.passed,
       mode: result.mode,
+      level: result.level,
       categoryId: result.categoryId,
       categoryName: result.categoryName
     });
@@ -679,8 +702,8 @@
       case 'questions':
         renderQuestions(route.params);
         break;
-      case 'judge':
-        renderJudge();
+      case 'japanese':
+        renderJapanese();
         break;
       case 'wrongbook':
         renderWrongbook(route.params);
@@ -740,7 +763,12 @@
     }
     if (action === 'start-exam') {
       state.exam = null;
-      navigate('exam', { category: el.dataset.category });
+      navigate('exam', { category: el.dataset.category, level: el.dataset.level || '' });
+      return;
+    }
+    if (action === 'jp-level') {
+      state.jpLevel = el.dataset.level || 'all';
+      renderJapanese();
       return;
     }
     if (action === 'select-option') {
@@ -804,6 +832,7 @@
       state.exam = null;
       navigate('exam', {
         category: result.categoryId,
+        level: result.level || '',
         mode: result.mode === 'wrong' ? 'wrong' : ''
       });
       return;
@@ -855,35 +884,6 @@
       renderQuestions(parseRoute().params);
       return;
     }
-    if (action === 'judge-filter') {
-      state.judgeFilter = el.dataset.filter;
-      state.judgeLimit = 50;
-      renderJudge();
-      return;
-    }
-    if (action === 'judge-more') {
-      state.judgeLimit += 50;
-      renderJudge();
-      return;
-    }
-    if (action === 'export-judge') {
-      const rows = window.__JUDGE_FILTERED || [];
-      const lines = ['序号,判断题,答案'];
-      rows.forEach(function (q) {
-        lines.push(q.number + ',"' + String(q.question).replace(/"/g, '""') + '",' + q.answerText);
-      });
-      const blob = new Blob(['\ufeff' + lines.join('\n')], { type: 'text/csv;charset=utf-8' });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = '判断题-' + (state.judgeFilter === 'all' ? '全部' : state.judgeFilter === 'right' ? '对' : state.judgeFilter === 'wrong' ? '错' : '未识别') + '.csv';
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-      URL.revokeObjectURL(url);
-      toast('表格已导出');
-      return;
-    }
   });
 
   document.addEventListener('submit', function (event) {
@@ -897,12 +897,6 @@
       state.qKeyword = String(data.get('keyword') || '');
       state.qLimit = 20;
       renderQuestions(parseRoute().params);
-    }
-    if (form.dataset.form === 'judge-search') {
-      const data = new FormData(form);
-      state.judgeKeyword = String(data.get('keyword') || '');
-      state.judgeLimit = 50;
-      renderJudge();
     }
   });
 

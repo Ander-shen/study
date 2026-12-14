@@ -6,8 +6,11 @@ const fs = require('fs');
 const path = require('path');
 
 const sourceRoot = path.resolve(__dirname, '..', '..', 'electrician-exam-miniprogram');
-const categories = require(path.join(sourceRoot, 'utils', 'categories.js')).categories;
+const categories = require(path.join(sourceRoot, 'utils', 'categories.js')).categories.filter(function (category) {
+  return category.id !== 'electrician';
+});
 const keypoints = require(path.join(sourceRoot, 'data', 'keypoints.js'));
+delete keypoints.electrician;
 
 const payload = {
   generatedAt: new Date().toISOString(),
