@@ -14,7 +14,10 @@
     qType: 'all',
     qKeyword: '',
     qLimit: 20,
-    qExpanded: {}
+    qExpanded: {},
+    judgeFilter: 'all',
+    judgeKeyword: '',
+    judgeLimit: 50
   };
 
   function esc(value) {
@@ -113,8 +116,6 @@
 
   function renderLanding() {
     const cards = CATEGORIES.map(function (category) {
-      const history = categoryHistory(category.id);
-      const last = history[0];
       const wrong = C.getWrongbook(category.id).length;
       return '<button class="project-card theme-' + esc(category.theme) + '" data-action="enter-category" data-id="' + esc(category.id) + '">' +
         '<div class="project-top">' +
@@ -132,22 +133,25 @@
           '<span><strong>' + category.questionCount + '</strong> 题/卷</span>' +
           '<span><strong>' + category.durationMinutes + '</strong> 分钟</span>' +
           '<span><strong>' + wrong + '</strong> 错题</span>' +
-          (last ? '<span class="last-score">上次 ' + last.score + '%</span>' : '') +
         '</div>' +
       '</button>';
     }).join('');
 
     app.innerHTML = '<div class="shell"><main class="view landing-view">' +
-      '<section class="landing-hero">' +
-        '<div class="landing-kicker">ONLINE EXAM</div>' +
-        '<div class="landing-logo">考</div>' +
-        '<h1>选择你想学习的方向</h1>' +
-        '<p>电工、社工、消防三类题库。选一个类型，开始刷题和复习。</p>' +
-        '<div class="auth-tags"><span>随机组卷</span><span>完整试卷</span><span>错题复习</span><span>易错点</span></div>' +
-      '</section>' +
-      '<div class="section-title"><h2>学习类型</h2><span>点击进入</span></div>' +
-      '<div class="project-list">' + cards + '</div>' +
-      '<div class="landing-note">免费网页版 · 无需登录 · 数据保存在本机浏览器</div>' +
+      '<div class="landing-layout">' +
+        '<section class="landing-hero">' +
+          '<div class="landing-kicker">ONLINE EXAM</div>' +
+          '<div class="landing-logo">考</div>' +
+          '<h1>选择你想学习的方向</h1>' +
+          '<p>电工、社工、消防三类题库。选一个类型，开始刷题和复习。</p>' +
+          '<div class="auth-tags"><span>随机组卷</span><span>完整试卷</span><span>错题复习</span><span>易错点</span></div>' +
+        '</section>' +
+        '<div class="landing-content">' +
+          '<div class="section-title"><h2>学习类型</h2><span>点击进入</span></div>' +
+          '<div class="project-list">' + cards + '</div>' +
+          '<div class="landing-note">免费网页版 · 无需登录 · 数据保存在本机浏览器</div>' +
+        '</div>' +
+      '</div>' +
     '</main></div>';
     document.title = '选择学习类型 · 考证刷题';
   }
@@ -160,15 +164,22 @@
     const history = categoryHistory(category.id);
     const last = history[0];
     const points = KEYPOINTS[category.id] || [];
+    const totalCorrect = history.reduce(function (sum, item) { return sum + (item.correctCount || 0); }, 0);
+    const totalQuestions = history.reduce(function (sum, item) { return sum + (item.total || 0); }, 0);
+    const accuracy = totalQuestions > 0 ? Math.round(totalCorrect / totalQuestions * 100) : null;
 
-    const content = '<section class="home-hero">' +
+    const hero = '<section class="home-hero">' +
         '<div class="home-top"><div class="brand-mark">考</div><span class="type-pill">' + esc(category.shortName) + '</span></div>' +
         '<h1 class="home-title">' + esc(category.name) + '</h1>' +
         '<p class="home-sub">' + esc(category.subtitle) + ' · 选一个入口开始复习</p>' +
         '<div class="home-stats"><div><strong>' + category.bankCount + '</strong><span>题库</span></div>' +
           '<div><strong>' + category.questionCount + '</strong><span>题/卷</span></div>' +
           '<div><strong>' + wrong.length + '</strong><span>错题</span></div></div>' +
-      '</section>' +
+        '<div class="home-accuracy"><span>正确率</span><strong>' + (accuracy === null ? '—' : accuracy + '%') + '</strong>' +
+          '<small>' + (history.length ? '累计答对 ' + totalCorrect + ' / ' + totalQuestions + ' 题' : '完成考试后显示') + '</small></div>' +
+      '</section>';
+
+    const panel = '<div class="home-panel">' +
       '<div class="action-grid">' +
         '<button class="action-card action-primary" data-action="start-exam" data-category="' + esc(category.id) + '">' +
           '<span class="action-icon">考</span><strong>开始考试</strong><small>' + category.questionCount + ' 题随机卷</small></button>' +
@@ -179,6 +190,10 @@
         '<button class="action-card" data-action="go" data-href="#/questions?category=' + encodeURIComponent(category.id) + '">' +
           '<span class="action-icon bank">题</span><strong>试题库</strong><small>' + category.bankCount + ' 道题目</small></button>' +
       '</div>' +
+      '<button class="judge-banner" data-action="go" data-href="#/judge">' +
+        '<span class="judge-banner-icon">判</span>' +
+        '<span class="judge-banner-main"><strong>判断题专项</strong><small>811 道 · 按答案筛选对 / 错</small></span>' +
+        '<span class="judge-banner-arrow">›</span></button>' +
       (last ? '<button class="card last-card" data-action="go" data-href="#/result">' +
         '<div class="card-head"><div><span class="tag">最近成绩</span><small>' + esc(last.date) + '</small></div><span class="card-link">查看 ›</span></div>' +
         '<div class="last-body"><strong class="last-score">' + last.score + '<small>分</small></strong>' +
@@ -186,7 +201,10 @@
       '</button>' : '') +
       '<div class="home-help">考试交卷后可查看完整试卷和错题知识点。' +
         '<button class="link-btn" data-action="go" data-href="#/projects">切换学习类型</button></div>' +
-      '<div class="footer-note">题库内容仅供练习，正式考试以官方题库为准</div>';
+      '<div class="footer-note">题库内容仅供练习，正式考试以官方题库为准</div>' +
+    '</div>';
+
+    const content = '<div class="home-layout">' + hero + panel + '</div>';
 
     app.innerHTML = page(content, { title: category.name, back: true });
     document.title = category.name + ' · 考证刷题';
@@ -298,6 +316,68 @@
 
     app.innerHTML = page(content, { title: category.shortName + '易错点', back: true });
     document.title = category.shortName + '易错点 · 考证刷题';
+  }
+
+  // ---------- 判断题专项 ----------
+
+  function renderJudge() {
+    const all = Array.isArray(window.JUDGE_DATA) ? window.JUDGE_DATA : [];
+    const rightCount = all.filter(function (q) { return q.answer === '对'; }).length;
+    const wrongCount = all.filter(function (q) { return q.answer === '错'; }).length;
+    const unknownCount = all.length - rightCount - wrongCount;
+    const keyword = state.judgeKeyword.trim().toLowerCase();
+    const filtered = all.filter(function (q) {
+      if (state.judgeFilter === 'right' && q.answer !== '对') {
+        return false;
+      }
+      if (state.judgeFilter === 'wrong' && q.answer !== '错') {
+        return false;
+      }
+      if (state.judgeFilter === 'unknown' && q.answer) {
+        return false;
+      }
+      if (keyword && q.question.toLowerCase().indexOf(keyword) === -1) {
+        return false;
+      }
+      return true;
+    });
+    const visible = filtered.slice(0, state.judgeLimit);
+    const rows = visible.map(function (q) {
+      const cls = q.answer === '对' ? 'right' : q.answer === '错' ? 'wrong' : 'unknown';
+      return '<tr class="judge-row">' +
+        '<td class="judge-no">' + q.number + '</td>' +
+        '<td class="judge-question">' + esc(q.question) + '</td>' +
+        '<td class="judge-answer"><span class="judge-badge ' + cls + '">' + esc(q.answerText) + '</span></td>' +
+      '</tr>';
+    }).join('');
+
+    const content = '<section class="judge-hero">' +
+        '<div class="hero-kicker">判断题专项</div><h1>判断题 811 道</h1>' +
+        '<p>点击筛选答案，快速查看“对”或“错”的题目。</p>' +
+        '<div class="judge-stats"><div><strong>' + all.length + '</strong><span>总题数</span></div>' +
+          '<div><strong class="green">' + rightCount + '</strong><span>答案：对</span></div>' +
+          '<div><strong class="red">' + wrongCount + '</strong><span>答案：错</span></div>' +
+          (unknownCount > 0 ? '<div><strong class="muted">' + unknownCount + '</strong><span>未识别</span></div>' : '') + '</div>' +
+      '</section>' +
+      '<div class="judge-tools"><div class="judge-filters">' +
+        '<button class="type-chip ' + (state.judgeFilter === 'all' ? 'active' : '') + '" data-action="judge-filter" data-filter="all">全部 ' + all.length + '</button>' +
+        '<button class="type-chip ' + (state.judgeFilter === 'right' ? 'active' : '') + '" data-action="judge-filter" data-filter="right">对 ' + rightCount + '</button>' +
+        '<button class="type-chip ' + (state.judgeFilter === 'wrong' ? 'active' : '') + '" data-action="judge-filter" data-filter="wrong">错 ' + wrongCount + '</button>' +
+        (unknownCount > 0 ? '<button class="type-chip ' + (state.judgeFilter === 'unknown' ? 'active' : '') + '" data-action="judge-filter" data-filter="unknown">未识别 ' + unknownCount + '</button>' : '') +
+      '</div>' +
+      '<form class="judge-search" data-form="judge-search"><input name="keyword" value="' + esc(state.judgeKeyword) + '" placeholder="搜索判断题">' +
+        '<button type="submit">搜索</button></form></div>' +
+      '<div class="judge-count">当前显示 <strong>' + filtered.length + '</strong> 道' +
+        '<button class="link-btn" data-action="export-judge">导出表格</button></div>' +
+      '<div class="judge-table-wrap"><table class="judge-table"><thead><tr><th>序号</th><th>判断题</th><th>答案</th></tr></thead>' +
+        '<tbody>' + (rows || '<tr><td colspan="3" class="judge-empty">没有符合条件的题目</td></tr>') + '</tbody></table></div>' +
+      (filtered.length > state.judgeLimit ? '<button class="load-more" data-action="judge-more">加载更多（还有 ' + (filtered.length - state.judgeLimit) + ' 道）</button>' :
+        (filtered.length > 0 ? '<div class="list-end">已经到底了</div>' : '')) +
+      '<div class="footer-note">答案来自图片 OCR 识别，个别字词可能有误差；正式考试以官方题库为准</div>';
+
+    app.innerHTML = page(content, { title: '判断题专项', back: true });
+    document.title = '判断题 811 · 考证刷题';
+    window.__JUDGE_FILTERED = filtered;
   }
 
   // ---------- 考试 ----------
@@ -599,6 +679,9 @@
       case 'questions':
         renderQuestions(route.params);
         break;
+      case 'judge':
+        renderJudge();
+        break;
       case 'wrongbook':
         renderWrongbook(route.params);
         break;
@@ -772,6 +855,35 @@
       renderQuestions(parseRoute().params);
       return;
     }
+    if (action === 'judge-filter') {
+      state.judgeFilter = el.dataset.filter;
+      state.judgeLimit = 50;
+      renderJudge();
+      return;
+    }
+    if (action === 'judge-more') {
+      state.judgeLimit += 50;
+      renderJudge();
+      return;
+    }
+    if (action === 'export-judge') {
+      const rows = window.__JUDGE_FILTERED || [];
+      const lines = ['序号,判断题,答案'];
+      rows.forEach(function (q) {
+        lines.push(q.number + ',"' + String(q.question).replace(/"/g, '""') + '",' + q.answerText);
+      });
+      const blob = new Blob(['\ufeff' + lines.join('\n')], { type: 'text/csv;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = '判断题-' + (state.judgeFilter === 'all' ? '全部' : state.judgeFilter === 'right' ? '对' : state.judgeFilter === 'wrong' ? '错' : '未识别') + '.csv';
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+      toast('表格已导出');
+      return;
+    }
   });
 
   document.addEventListener('submit', function (event) {
@@ -785,6 +897,12 @@
       state.qKeyword = String(data.get('keyword') || '');
       state.qLimit = 20;
       renderQuestions(parseRoute().params);
+    }
+    if (form.dataset.form === 'judge-search') {
+      const data = new FormData(form);
+      state.judgeKeyword = String(data.get('keyword') || '');
+      state.judgeLimit = 50;
+      renderJudge();
     }
   });
 

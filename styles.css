@@ -726,3 +726,215 @@ small { display: block; font-size: 12px; color: var(--muted); font-weight: 400; 
 .home-help { padding: 18px 8px 0; color: #93a0b0; font-size: 11px; line-height: 1.7; text-align: center; }
 .home-help .link-btn { margin-left: 3px; font-size: 11px; }
 
+/* 判断题专项 */
+.judge-banner { display: flex; align-items: center; width: 100%; margin-top: 10px; padding: 13px 14px; border: 1px solid #dbe8f8; border-radius: 16px; background: linear-gradient(135deg, #f4f9ff, #fff); box-shadow: var(--shadow); text-align: left; }
+.judge-banner-icon { display: flex; flex: 0 0 auto; align-items: center; justify-content: center; width: 38px; height: 38px; margin-right: 10px; border-radius: 11px; background: var(--blue); color: #fff; font-size: 15px; font-weight: 800; }
+.judge-banner-main { display: flex; flex: 1; flex-direction: column; min-width: 0; }
+.judge-banner-main strong { color: var(--ink); font-size: 14px; }
+.judge-banner-main small { margin-top: 2px; color: #8190a2; font-size: 10px; }
+.judge-banner-arrow { color: #9aabbd; font-size: 22px; }
+.judge-hero { padding: 20px; border-radius: 22px; background: linear-gradient(145deg, #0b3b66, #0a4d86 55%, #0b63ce); color: #fff; box-shadow: 0 14px 32px rgba(9,54,96,0.22); }
+.judge-hero .hero-kicker { color: rgba(255,255,255,0.45); }
+.judge-hero h1 { margin-top: 4px; font-size: 24px; }
+.judge-hero p { margin-top: 3px; color: rgba(255,255,255,0.62); font-size: 11px; }
+.judge-stats { display: flex; flex-wrap: wrap; gap: 8px 0; margin-top: 15px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.12); }
+.judge-stats > div { display: flex; flex: 1; flex-direction: column; min-width: 25%; }
+.judge-stats strong { font-family: "DIN Alternate", sans-serif; font-size: 21px; font-weight: 800; line-height: 1.1; }
+.judge-stats .green { color: #8ef0b7; }
+.judge-stats .red { color: #ffb2a7; }
+.judge-stats .muted { color: rgba(255,255,255,0.7); }
+.judge-stats span { margin-top: 2px; color: rgba(255,255,255,0.45); font-size: 9px; }
+.judge-tools { margin-top: 12px; }
+.judge-filters { display: flex; flex-wrap: wrap; gap: 6px; }
+.judge-search { display: flex; gap: 7px; margin-top: 9px; }
+.judge-search input { flex: 1; min-width: 0; height: 40px; padding: 0 11px; border: 1px solid var(--line); border-radius: 10px; background: #fff; outline: 0; font-size: 12px; }
+.judge-search button { flex: 0 0 62px; border: 0; border-radius: 10px; background: var(--blue); color: #fff; font-size: 12px; font-weight: 600; }
+.judge-count { display: flex; align-items: center; justify-content: space-between; padding: 13px 3px 8px; color: #8b99aa; font-size: 10px; }
+.judge-count strong { color: var(--ink); font-size: 13px; }
+.judge-count .link-btn { font-size: 10px; }
+.judge-table-wrap { overflow: hidden; border-radius: 14px; background: #fff; box-shadow: var(--shadow); }
+.judge-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.judge-table th { padding: 10px 9px; background: #f2f7fd; color: #728197; font-size: 10px; font-weight: 600; text-align: left; }
+.judge-table th:first-child { width: 48px; text-align: center; }
+.judge-table th:last-child { width: 62px; text-align: center; }
+.judge-table td { padding: 11px 9px; border-top: 1px solid #eef3f9; vertical-align: top; }
+.judge-no { color: #8b99aa; font-family: "DIN Alternate", monospace; font-size: 11px; text-align: center; }
+.judge-question { color: #2b3d55; font-size: 12px; line-height: 1.65; word-break: break-word; }
+.judge-answer { text-align: center; }
+.judge-badge { display: inline-flex; align-items: center; justify-content: center; min-width: 32px; height: 23px; padding: 0 7px; border-radius: 6px; font-size: 11px; font-weight: 700; }
+.judge-badge.right { background: #e7f7ee; color: #12834a; }
+.judge-badge.wrong { background: #fdecea; color: #c54137; }
+.judge-badge.unknown { background: #f1f4f8; color: #8b99aa; font-size: 9px; }
+.judge-empty { padding: 30px 0; color: #98a5b5; font-size: 12px; text-align: center; }
+
+/* 手机：类型首页/选择页为单列 */
+.landing-layout,
+.home-layout {
+  display: block;
+}
+
+.home-accuracy {
+  display: flex;
+  align-items: baseline;
+  gap: 9px;
+  margin-top: 12px;
+  padding-top: 11px;
+  border-top: 1px solid rgba(255,255,255,0.14);
+}
+
+.home-accuracy span {
+  color: rgba(255,255,255,0.58);
+  font-size: 11px;
+}
+
+.home-accuracy strong {
+  color: #ffc45b;
+  font-family: "DIN Alternate", "Helvetica Neue", sans-serif;
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.home-accuracy small {
+  margin-left: auto;
+  color: rgba(255,255,255,0.48);
+  font-size: 9px;
+  text-align: right;
+}
+
+/* 电脑：选择页左右分栏，类型首页左信息右操作 */
+@media (min-width: 900px) {
+  #app {
+    max-width: 1120px;
+    min-height: calc(100vh - 40px);
+    margin: 20px auto;
+    border-radius: 28px;
+    overflow: visible;
+  }
+
+  .shell {
+    min-height: calc(100vh - 40px);
+  }
+
+  .view {
+    padding: 28px 32px 38px;
+  }
+
+  .topbar {
+    height: 60px;
+    padding: 0 26px;
+  }
+
+  .topbar-title {
+    font-size: 17px;
+  }
+
+  .landing-layout {
+    display: grid;
+    grid-template-columns: 360px minmax(0, 1fr);
+    gap: 28px;
+    align-items: start;
+    padding-top: 8px;
+  }
+
+  .landing-hero {
+    position: sticky;
+    top: 28px;
+    padding: 38px 32px;
+    text-align: left;
+  }
+
+  .landing-logo {
+    margin: 14px 0 0;
+  }
+
+  .landing-hero h1 {
+    font-size: 31px;
+  }
+
+  .landing-hero p {
+    margin-left: 0;
+    font-size: 13px;
+  }
+
+  .landing-hero .auth-tags {
+    justify-content: flex-start;
+  }
+
+  .landing-content .section-title {
+    margin-top: 0;
+  }
+
+  .landing-content .project-list {
+    gap: 14px;
+  }
+
+  .landing-content .project-card {
+    padding: 22px 20px 0;
+  }
+
+  .landing-note {
+    text-align: left;
+    padding-left: 4px;
+  }
+
+  .home-layout {
+    display: grid;
+    grid-template-columns: 360px minmax(0, 1fr);
+    gap: 28px;
+    align-items: start;
+  }
+
+  .home-hero {
+    position: sticky;
+    top: 28px;
+    padding: 32px 28px 28px;
+  }
+
+  .home-title {
+    font-size: 31px;
+  }
+
+  .home-panel {
+    min-width: 0;
+  }
+
+  .home-panel .action-grid {
+    margin-top: 0;
+    gap: 12px;
+  }
+
+  .home-panel .action-card {
+    padding: 20px 18px;
+  }
+
+  .home-panel .action-card strong {
+    font-size: 15px;
+  }
+
+  .judge-banner {
+    margin-top: 14px;
+    padding: 16px 18px;
+  }
+
+  .judge-table-wrap {
+    max-height: 620px;
+    overflow: auto;
+  }
+
+  .judge-table thead th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+  }
+
+  .exam-shell {
+    max-width: 720px;
+    margin: 0 auto;
+  }
+
+  .exam-footer,
+  .answer-sheet {
+    max-width: 720px;
+  }
+}

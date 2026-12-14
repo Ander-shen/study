@@ -1,99 +1,133 @@
-# 考证刷题 · GitHub Pages 部署包
+# 考证刷题 · 网页精简版
 
-这个文件夹里的文件必须直接放在 GitHub 仓库根目录，**不要再套一层文件夹**。
+纯静态网页，不需要微信小程序、不需要登录、不需要服务器。
 
-正确的仓库结构：
+打开网页 → 选择学习类型（电工 / 社工 / 消防）→ 开始考试、复习错题、看易错点、刷试题。
 
-```text
-你的仓库/
-├─ index.html
-├─ styles.css
-├─ data.js
-├─ core.js
-├─ app.js
-├─ favicon.svg
-└─ .nojekyll
-```
+## 功能
 
-## 方法一：网页上传（不用命令行）
+- 首页直接选择学习类型，不要求注册 / 登录
+- 每个类型独立的学习首页
+- 随机组卷：按类型配置的题量和单选 / 判断比例
+- 单选 / 判断题、倒计时、答题卡、自动交卷
+- 成绩页
+- 完整试卷：全部题目、你的答案、正确答案、知识点解析
+- 只看错题
+- 错题本：按类型收录、展开解析、移除、清空、错题重练
+- 试题库：搜索、按单选 / 判断筛选、展开答案与解析
+- **判断题专项：811 道判断题，可按“对 / 错 / 未识别”筛选、搜索、导出表格**
+- 易错点速记
+- 230 道题：电工 110、社工 60、消防 60
+- 手机 + 桌面浏览器适配
+- 手机单列、电脑分栏两种布局
+- 学习类型选择页不显示正确率；进入类型后显示一行累计正确率
+- 数据保存在浏览器本地，不需要后端
 
-1. 打开 https://github.com ，登录或注册。
-2. 点右上角 `+` → `New repository`。
-3. 仓库名随便填，例如 `exam-web`。
-4. 选择 `Public`，点 `Create repository`。
-5. 在空仓库页面点 `uploading an existing file`。
-6. 把本文件夹里的**所有文件**拖进去，注意不要拖整个文件夹。
-   - 如果浏览器不显示 `.nojekyll`，可以在上传页面点 `Create new file`，文件名填 `.nojekyll`，内容留空，然后提交。
-7. 点 `Commit changes`。
-8. 进入仓库 `Settings` → 左侧 `Pages`。
-9. 在 `Build and deployment` 里：
-   - Source 选择 `Deploy from a branch`
-   - Branch 选择 `main`
-   - 目录选择 `/ (root)`
-10. 点 `Save`。
-11. 等 1～2 分钟，刷新 Pages 页面，会显示网址，例如：
+## 运行
 
-```text
-https://你的用户名.github.io/exam-web/
-```
-
-打开这个网址即可。
-
-> 如果仓库名是 `你的用户名.github.io`，网址就是 `https://你的用户名.github.io/`。
-
-## 方法二：GitHub Desktop
-
-1. 安装 GitHub Desktop，登录账号。
-2. `File` → `New repository`，创建本地仓库。
-3. 把本文件夹里的所有文件复制到仓库目录。
-4. 填写提交信息，点 `Commit to main`，再点 `Publish repository`。
-5. 到 GitHub 网页端进入 `Settings` → `Pages`，按上面的方式选择 `main` / `/ (root)`。
-
-## 方法三：命令行
+在 `study-web` 目录执行：
 
 ```bash
-cd study-web-pages
-
-git init
-git add .
-git commit -m "init exam web"
-git branch -M main
-git remote add origin https://github.com/你的用户名/你的仓库名.git
-git push -u origin main
+python -m http.server 8080
 ```
 
-然后在 GitHub 仓库 `Settings` → `Pages` 里选择：
+打开：
 
-- Source: `Deploy from a branch`
-- Branch: `main`
-- Folder: `/ (root)`
+```text
+http://localhost:8080
+```
 
-## 更新网站
+也可以直接双击 `index.html`。
 
-修改文件后重新上传 / 提交到 `main` 分支，GitHub Pages 会自动重新部署。一般等 1～2 分钟，强制刷新浏览器即可。
+## 免费部署
 
-## 常见问题
+这是纯静态站点，没有构建步骤。把整个 `study-web` 文件夹上传到任意静态托管即可：
 
-### 打开是 404
+- GitHub Pages
+- Vercel
+- Netlify
+- Cloudflare Pages
 
-检查 `index.html` 是否在仓库**根目录**，而不是在 `study-web/` 子文件夹里。
+Build command 留空，Output directory 填 `.` 或直接上传文件夹。
 
-### 页面样式没加载
+## 判断题专项
 
-检查 `styles.css`、`data.js`、`core.js`、`app.js` 是否和 `index.html` 在同一级目录。
+从 40 张书页照片中 OCR 提取了 811 道判断题，单独做成一个页面：
 
-### 更新后还是旧页面
+- 打开首页 → 点“判断题专项”
+- 按“对 / 错 / 未识别”筛选
+- 搜索题干
+- 导出当前筛选结果为 CSV
+- 表格文件：`判断题811.csv`、`判断题811.xlsx`
 
-GitHub Pages 有缓存，等 1～2 分钟，或用 `Ctrl + F5` 强制刷新。
+照片中部分答案字迹太淡或被裁切，OCR 无法 100% 识别，因此目前 811 道题中约 697 道有“对/错”答案，约 114 道标为“未识别”。题库文字也可能有少量 OCR 错字，正式考试请以官方题库为准。
 
-### 能不能私有仓库
+## 页面流程
 
-GitHub Pages 对私有仓库的支持取决于你的 GitHub 套餐。免费使用建议选 `Public`。
+```text
+选择学习类型
+  → 类型首页
+      → 开始考试 → 成绩 → 完整试卷 / 错题解析
+      → 错题复习 → 错题重练
+      → 易错点
+      → 试题库
+```
 
-### 数据保存到哪
+## 数据说明
 
-浏览器 `localStorage`，每个访问者只看到自己的错题和成绩，不会上传到 GitHub。
+- 错题、历史成绩、最近试卷保存在浏览器 `localStorage`
+- 不同学习类型的错题按类别隔离
+- 清理浏览器站点数据会清空错题和成绩
+- 换设备不会同步（当前没有后端）
 
-### 需要备案吗
+## 文件
 
-使用 `github.io` 域名不需要备案。绑定自己的域名时，按 GitHub Pages 的域名设置操作。
+```text
+study-web/
+├─ index.html      页面入口
+├─ styles.css      样式
+├─ data.js         三类题库 + 易错点
+├─ judge-data.js   811 道判断题
+├─ core.js         组卷、判分、错题、历史、最近试卷
+├─ app.js          页面渲染、路由、交互
+├─ favicon.svg
+├─ README.md
+└─ tools/
+   └─ build-data.js
+```
+
+## 题库
+
+`data.js` 由原题库生成，包含：
+
+- 电工：110 道，100 题/卷，90 分钟
+- 社工：60 道，50 题/卷，60 分钟
+- 消防：60 道，50 题/卷，60 分钟
+
+如果修改 `data.js`，保持结构即可：
+
+```js
+window.APP_DATA = {
+  categories: [
+    {
+      id: 'electrician',
+      name: '电工考试',
+      questions: [
+        {
+          id: 'S001',
+          type: 'single',
+          question: '题干',
+          options: ['A', 'B', 'C', 'D'],
+          answer: 0,
+          explanation: '知识点'
+        }
+      ]
+    }
+  ],
+  keypoints: {
+    electrician: [{ title: '易错点', content: '内容' }]
+  }
+};
+```
+
+题库内容仅作练习，正式考试以官方题库为准。
