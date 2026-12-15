@@ -104,6 +104,21 @@
       (button || '') + '</div>';
   }
 
+  function guideHtml(categoryId) {
+    const guide = window.STUDY_GUIDES && window.STUDY_GUIDES[categoryId];
+    if (!guide) {
+      return '';
+    }
+    return '<section class="study-guide-card">' +
+      '<div class="study-guide-title">学习指南</div>' +
+      '<div class="study-guide-row"><span>重点</span><p>' + esc(guide.focus) + '</p></div>' +
+      '<div class="study-guide-row"><span>常用吗</span><p>' + esc(guide.common) + '</p></div>' +
+      '<div class="study-guide-row"><span>易错点</span><p>' + esc(guide.mistake) + '</p></div>' +
+      '<div class="study-guide-row"><span>教学方式</span><div class="study-guide-methods">' +
+        (guide.methods || []).map(function (method) { return '<span>' + esc(method) + '</span>'; }).join('') +
+      '</div></div></section>';
+  }
+
   function formatDate(timestamp) {
     const d = new Date(timestamp);
     const p = function (n) { return String(n).padStart(2, '0'); };
@@ -216,6 +231,7 @@
 
     const panel = '<div class="home-panel">' +
       '<div class="action-grid">' + actions + '</div>' +
+      guideHtml(category.id) +
       (last ? '<button class="card last-card" data-action="go" data-href="#/result">' +
         '<div class="card-head"><div><span class="tag">最近成绩</span><small>' + esc(last.date) + '</small></div><span class="card-link">查看 ›</span></div>' +
         '<div class="last-body"><strong class="last-score">' + last.score + '<small>分</small></strong>' +
@@ -240,11 +256,14 @@
     const list = visible.map(function (q) {
       const key = category.id + '::' + q.id;
       const expanded = !!state.qExpanded[key];
-      const options = q.options.map(function (text, index) {
-        return '<div class="paper-option ' + (index === q.answer ? 'correct' : '') + '">' +
+      const options = (q.options || []).map(function (text, index) {
+        const correct = q.type === 'multiple'
+          ? Array.isArray(q.answer) && q.answer.indexOf(index) !== -1
+          : index === q.answer;
+        return '<div class="paper-option ' + (correct ? 'correct' : '') + '">' +
           '<span class="paper-letter">' + String.fromCharCode(65 + index) + '</span>' +
           '<span class="paper-option-text">' + esc(text) + '</span>' +
-          (index === q.answer ? '<span class="option-tag">正确答案</span>' : '') + '</div>';
+          (correct ? '<span class="option-tag">正确答案</span>' : '') + '</div>';
       }).join('');
       return '<article class="card question-card">' +
         '<div class="question-head"><span class="type-badge ' + (q.type === 'judge' ? 'judge' : '') + '">' + esc(q.typeName) + '</span>' +
@@ -252,7 +271,9 @@
         '<h2 class="question-stem">' + formatBlank(q.question) + '</h2>' +
         '<button class="expand-btn" data-action="toggle-question" data-key="' + esc(key) + '">' +
           (expanded ? '收起答案' : '查看选项与答案') + '<span class="' + (expanded ? 'chevron up' : 'chevron') + '">⌄</span></button>' +
-        (expanded ? '<div class="paper-options">' + options + '</div>' +
+        (expanded ? (q.type === 'fill'
+            ? '<div class="paper-options"><div class="fill-answer-text">正确答案：' + esc(C.formatAnswer(q, q.answer)) + '</div></div>'
+            : '<div class="paper-options">' + options + '</div>') +
           '<div class="knowledge-card"><strong>知识点 / 解析</strong><p>' + esc(q.explanation) + '</p></div>' : '') +
       '</article>';
     }).join('');
@@ -329,6 +350,7 @@
         '<div class="jp-hero-stats"><div><strong>N5→N1</strong><span>5 个等级</span></div>' +
           '<div><strong>' + (J.totalQuestions || 0) + '</strong><span>分级题目</span></div><div><strong>6</strong><span>学习板块</span></div></div>' +
       '</section>' +
+      guideHtml('japanese') +
       '<form class="jp-search" data-form="jp-search"><input name="keyword" value="' + esc(state.jpKeyword) + '" placeholder="搜索语法、例句、动漫词、追星词">' +
         '<button type="submit">搜索</button></form>' +
       '<div class="jp-level-tabs"><span>学习难度</span>' +
@@ -411,6 +433,7 @@
         '<div class="jp-hero-stats"><div><strong>A1→B1</strong><span>3 个等级</span></div>' +
           '<div><strong>' + (F.totalQuestions || 0) + '</strong><span>分级题目</span></div><div><strong>6</strong><span>学习板块</span></div></div>' +
       '</section>' +
+      guideHtml('finnish') +
       '<form class="jp-search fi-search" data-form="fi-search"><input name="keyword" value="' + esc(state.fiKeyword) + '" placeholder="搜索芬兰语语法、格、动词、日常表达">' +
         '<button type="submit">搜索</button></form>' +
       '<div class="jp-level-tabs"><span>学习难度</span>' +
@@ -474,6 +497,7 @@
     const content = '<section class="key-hero theme-' + esc(category.theme) + '">' +
         '<div class="hero-top"><span class="hero-kicker">易错点速记</span><span class="chapter-count">' + points.length + ' 条</span></div>' +
         '<span class="key-hero-icon">' + esc(category.icon) + '</span><h1>' + esc(category.name) + '</h1><p>考前看一遍，避开常见陷阱</p></section>' +
+      guideHtml(category.id) +
       '<div class="point-list">' + points.map(function (point, index) {
         return '<article class="card point-card"><span class="point-no">' + (index + 1) + '</span><div>' +
           '<h2>' + esc(point.title) + '</h2><p>' + esc(point.content) + '</p></div></article>';
@@ -534,7 +558,11 @@
       level: level,
       mode: mode,
       questions: paper,
-      answers: paper.map(function () { return null; }),
+      answers: paper.map(function (q) {
+        if (q.type === 'multiple') return [];
+        if (q.type === 'fill') return '';
+        return null;
+      }),
       current: 0,
       timed: timed,
       startedAt: Date.now(),
@@ -572,15 +600,27 @@
     const exam = state.exam;
     const q = exam.questions[exam.current];
     const answer = exam.answers[exam.current];
-    const answered = exam.answers.filter(function (v) { return typeof v === 'number'; }).length;
+    const answered = exam.answers.filter(function (v, index) { return C.isAnswered(exam.questions[index], v); }).length;
     const progress = Math.round(answered / exam.questions.length * 100);
     const remaining = exam.timed ? Math.max(0, Math.ceil((exam.endTime - Date.now()) / 1000)) : 0;
     const letters = ['A', 'B', 'C', 'D', 'E', 'F'];
-    const options = q.options.map(function (text, index) {
-      return '<button class="option ' + (answer === index ? 'selected' : '') + '" data-action="select-option" data-index="' + index + '">' +
+    const isMultiple = q.type === 'multiple';
+    const isFill = q.type === 'fill';
+    const isSelected = function (index) {
+      if (isMultiple) {
+        return Array.isArray(answer) && answer.indexOf(index) !== -1;
+      }
+      return answer === index;
+    };
+    const options = (q.options || []).map(function (text, index) {
+      const selected = isSelected(index);
+      return '<button class="option ' + (selected ? 'selected' : '') + '" data-action="select-option" data-index="' + index + '">' +
         '<span class="option-letter">' + letters[index] + '</span><span class="option-text">' + esc(text) + '</span>' +
-        (answer === index ? '<span class="option-check">✓</span>' : '') + '</button>';
+        (selected ? '<span class="option-check">✓</span>' : '') + '</button>';
     }).join('');
+    const answerArea = isFill
+      ? '<div class="fill-answer-wrap"><input class="fill-input" data-answer-fill value="' + esc(answer) + '" placeholder="请输入答案" autocomplete="off"></div>'
+      : '<div class="options">' + options + '</div>';
 
     const sheet = state.showSheet
       ? '<div class="sheet-mask" data-action="sheet-close"></div><section class="answer-sheet">' +
@@ -588,7 +628,7 @@
           '<button class="icon-btn" data-action="sheet-close">✕</button></div>' +
         '<div class="sheet-legend"><span><i class="dot answered"></i>已答</span><span><i class="dot current"></i>当前</span><span><i class="dot blank"></i>未答</span></div>' +
         '<div class="sheet-grid">' + exam.questions.map(function (item, index) {
-          return '<button class="sheet-item ' + (typeof exam.answers[index] === 'number' ? 'answered' : '') + ' ' + (index === exam.current ? 'active' : '') + '" data-action="sheet-jump" data-index="' + index + '">' + (index + 1) + '</button>';
+          return '<button class="sheet-item ' + (C.isAnswered(exam.questions[index], exam.answers[index]) ? 'answered' : '') + ' ' + (index === exam.current ? 'active' : '') + '" data-action="sheet-jump" data-index="' + index + '">' + (index + 1) + '</button>';
         }).join('') + '</div>' +
         '<button class="btn btn-primary btn-block" data-action="exam-submit">' + (exam.mode === 'wrong' ? '提交练习' : '交卷') + '</button></section>'
       : '';
@@ -602,15 +642,15 @@
       '<div class="question-head"><span class="type-badge ' + (q.type === 'judge' ? 'judge' : '') + '">' + esc(q.typeName) + '</span>' +
         '<span class="question-no">第 <strong>' + (exam.current + 1) + '</strong> / ' + exam.questions.length + ' 题</span></div>' +
       '<h1 class="question-stem">' + formatBlank(q.question) + '</h1>' +
-      '<p class="question-tip">' + (q.type === 'judge' ? '判断题 · 请判断下列说法是否正确' : '单选题 · 每题只有一个正确答案') + '</p>' +
-      '<div class="options">' + options + '</div></section><p class="exam-hint">选择答案后可点击“下一题”，已答题目可随时返回修改</p></main>' +
+      '<p class="question-tip">' + (isMultiple ? '多选题 · 选出所有正确选项' : isFill ? '填空题 · 请输入答案' : (q.type === 'case' ? '案例分析题 · 每题只有一个正确答案' : '单选题 · 每题只有一个正确答案')) + '</p>' +
+      answerArea + '</section><p class="exam-hint">选择或填写答案后可点击“下一题”，已答题目可随时返回修改</p></main>' +
       '<footer class="exam-footer"><button class="btn btn-ghost exam-nav" data-action="exam-prev" ' + (exam.current === 0 ? 'disabled' : '') + '>上一题</button>' +
         '<button class="btn btn-neutral exam-card-btn" data-action="sheet-open">▦ 答题卡</button>' +
         (exam.current < exam.questions.length - 1 ? '<button class="btn btn-primary exam-next" data-action="exam-next">下一题</button>' :
           '<button class="btn btn-warm exam-next" data-action="exam-submit">' + (exam.mode === 'wrong' ? '提交练习' : '交卷') + '</button>') + '</footer>' + sheet;
 
     app.innerHTML = '<div class="shell exam-shell">' + content + '</div>';
-    document.title = exam.mode === 'wrong' ? '错题练习' : exam.categoryName;
+    document.title = exam.mode === 'wrong' ? '错题练习' : (exam.level ? exam.level + ' ' + exam.categoryName : exam.categoryName);
   }
 
   async function submitExam(auto) {
@@ -619,7 +659,7 @@
       return;
     }
     if (!auto) {
-      const unanswered = exam.answers.filter(function (v) { return typeof v !== 'number'; }).length;
+      const unanswered = exam.answers.filter(function (v, index) { return !C.isAnswered(exam.questions[index], v); }).length;
       const ok = await dialog(exam.mode === 'wrong' ? '提交练习' : '确认交卷',
         unanswered > 0 ? '还有 ' + unanswered + ' 题未作答，确定提交吗？' : '已完成全部题目，确定提交并查看结果吗？',
         { confirmText: '提交' });
@@ -641,6 +681,9 @@
     result.date = formatDate(Date.now());
     result.paperCounts = {
       single: exam.questions.filter(function (q) { return q.type === 'single'; }).length,
+      multiple: exam.questions.filter(function (q) { return q.type === 'multiple'; }).length,
+      fill: exam.questions.filter(function (q) { return q.type === 'fill'; }).length,
+      case: exam.questions.filter(function (q) { return q.type === 'case'; }).length,
       judge: exam.questions.filter(function (q) { return q.type === 'judge'; }).length
     };
     C.saveLastResult(result);
@@ -678,12 +721,19 @@
     }
     const preview = (result.wrongQuestions || []).slice(0, 3);
     const counts = result.paperCounts || { single: 0, judge: 0 };
+    const metaParts = [];
+    if (counts.single) metaParts.push('单选 ' + counts.single + ' 题');
+    if (counts.multiple) metaParts.push('多选 ' + counts.multiple + ' 题');
+    if (counts.fill) metaParts.push('填空 ' + counts.fill + ' 题');
+    if (counts.case) metaParts.push('案例 ' + counts.case + ' 题');
+    if (counts.judge) metaParts.push('判断 ' + counts.judge + ' 题');
+    if (metaParts.length === 0) metaParts.push('共 ' + result.total + ' 题');
     const previewHtml = preview.map(function (q, index) {
       const options = q.options || [];
       return '<div class="preview-row"><span class="preview-no">' + (index + 1) + '</span><div class="preview-main">' +
         '<div class="preview-q">' + formatBlank(q.question) + '</div><div class="preview-tags">' +
-          '<span class="tag tag-wrong">你答：' + esc(typeof q.userAnswer === 'number' ? (options[q.userAnswer] || '—') : '未作答') + '</span>' +
-          '<span class="tag tag-right">正确：' + esc(options[q.answer] || '—') + '</span></div></div></div>';
+          '<span class="tag tag-wrong">你答：' + esc(C.formatAnswer(q, q.userAnswer)) + '</span>' +
+          '<span class="tag tag-right">正确：' + esc(C.formatAnswer(q, q.answer)) + '</span></div></div></div>';
     }).join('');
 
     const content = '<section class="result-hero ' + (result.mode === 'wrong' ? 'practice' : result.passed ? 'pass' : 'fail') + '">' +
@@ -696,7 +746,7 @@
         '<div><strong class="red">' + result.wrongCount + '</strong><span>答错</span></div>' +
         '<div><strong>' + result.unansweredCount + '</strong><span>未答</span></div>' +
         '<div><strong class="small">' + esc(result.durationText) + '</strong><span>用时</span></div></section>' +
-      '<div class="paper-meta"><span>单选 ' + counts.single + ' 题' + (counts.judge > 0 ? ' · 判断 ' + counts.judge + ' 题' : '') + '</span><span>及格线 ' + (result.passScore || 60) + ' 分</span></div>' +
+      '<div class="paper-meta"><span>' + metaParts.join(' · ') + '</span><span>及格线 ' + (result.passScore || 60) + ' 分</span></div>' +
       (result.wrongCount > 0 ? '<div class="notice-line"><i></i>本次答错的 ' + result.wrongCount + ' 道题已收录到错题本</div>' : '') +
       (preview.length > 0 ? '<div class="section-title"><h2>本次错题</h2><span>共 ' + result.wrongCount + ' 道</span></div>' +
         '<section class="card preview-card">' + previewHtml + (result.wrongCount > 3 ?
@@ -724,16 +774,18 @@
     let wrongCount = 0;
     let correctCount = 0;
     const paper = source.map(function (q, index) {
+      const correctSet = q.type === 'multiple' ? (q.answer || []) : [q.answer];
+      const userSet = q.type === 'multiple' ? (q.userAnswer || []) : (typeof q.userAnswer === 'number' ? [q.userAnswer] : []);
       const options = (q.options || []).map(function (text, i) {
         let cls = '';
-        if (i === q.answer) {
+        if (correctSet.indexOf(i) !== -1) {
           cls = 'correct';
-        } else if (i === q.userAnswer) {
+        } else if (userSet.indexOf(i) !== -1) {
           cls = 'wrong';
         }
         return { text: text, letter: String.fromCharCode(65 + i), cls: cls };
       });
-      const isCorrect = typeof q.userAnswer === 'number' && q.userAnswer === q.answer;
+      const isCorrect = C.isCorrect(q, q.userAnswer);
       if (isCorrect) {
         correctCount += 1;
       } else {
@@ -744,9 +796,9 @@
         viewKey: (q.categoryId || '') + '::' + q.id + '::' + index,
         options: options,
         isCorrect: isCorrect,
-        status: isCorrect ? '正确' : typeof q.userAnswer === 'number' ? '错误' : '未答',
-        correctText: (q.options || [])[q.answer] || '—',
-        userAnswerText: typeof q.userAnswer === 'number' ? ((q.options || [])[q.userAnswer] || '—') : '未作答'
+        status: isCorrect ? '正确' : C.isAnswered(q, q.userAnswer) ? '错误' : '未答',
+        correctText: C.formatAnswer(q, q.answer),
+        userAnswerText: C.formatAnswer(q, q.userAnswer)
       });
     });
     const list = filter === 'wrong' ? paper.filter(function (q) { return !q.isCorrect; }) : paper;
@@ -754,11 +806,11 @@
     const cards = list.map(function (q) {
       return '<article class="card paper-card"><div class="paper-head"><div><span class="type-badge ' + (q.type === 'judge' ? 'judge' : '') + '">' + esc(q.typeName) + '</span>' +
         '<span class="paper-cat">' + esc(q.categoryName) + '</span></div><span class="paper-status ' + (q.isCorrect ? 'correct' : 'wrong') + '">' + q.status + '</span></div>' +
-        '<h2 class="paper-stem">' + formatBlank(q.question) + '</h2><div class="paper-options">' + q.options.map(function (opt) {
+        '<h2 class="paper-stem">' + formatBlank(q.question) + '</h2>' + (q.options.length ? '<div class="paper-options">' + q.options.map(function (opt) {
           return '<div class="paper-option ' + opt.cls + '"><span class="paper-letter">' + opt.letter + '</span>' +
             '<span class="paper-option-text">' + esc(opt.text) + '</span>' +
             (opt.cls === 'correct' ? '<span class="option-tag">正确答案</span>' : opt.cls === 'wrong' ? '<span class="option-tag wrong">你的选择</span>' : '') + '</div>';
-        }).join('') + '</div>' +
+        }).join('') + '</div>' : '') +
         '<div class="paper-answer-row"><span class="answer-pill ' + (q.isCorrect ? 'right' : 'wrong') + '">你的答案：' + esc(q.userAnswerText) + '</span>' +
           '<span class="answer-pill right">正确答案：' + esc(q.correctText) + '</span></div>' +
         '<div class="knowledge-card"><strong>知识点 / 解析</strong><p>' + esc(q.explanation || '暂无解析。') + '</p></div></article>';
@@ -882,7 +934,17 @@
     }
     if (action === 'select-option') {
       if (state.exam) {
-        state.exam.answers[state.exam.current] = Number(el.dataset.index);
+        const index = Number(el.dataset.index);
+        const q = state.exam.questions[state.exam.current];
+        if (q.type === 'multiple') {
+          const current = Array.isArray(state.exam.answers[state.exam.current]) ? state.exam.answers[state.exam.current].slice() : [];
+          const position = current.indexOf(index);
+          if (position === -1) current.push(index);
+          else current.splice(position, 1);
+          state.exam.answers[state.exam.current] = current;
+        } else {
+          state.exam.answers[state.exam.current] = index;
+        }
         renderExam();
       }
       return;
@@ -1013,7 +1075,20 @@
     }
   });
 
-  document.addEventListener('change', function () {});
+  document.addEventListener('input', function (event) {
+    const input = event.target.closest('[data-answer-fill]');
+    if (!input || !state.exam) {
+      return;
+    }
+    state.exam.answers[state.exam.current] = input.value;
+    const count = state.exam.answers.filter(function (value, index) {
+      return C.isAnswered(state.exam.questions[index], value);
+    }).length;
+    const counter = document.querySelector('.exam-answered strong');
+    if (counter) {
+      counter.textContent = String(count);
+    }
+  });
 
   window.addEventListener('hashchange', render);
   window.addEventListener('beforeunload', function (event) {

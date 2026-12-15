@@ -367,6 +367,10 @@ small { display: block; font-size: 12px; color: var(--muted); font-weight: 400; 
 .option-text { flex: 1; padding: 0 9px; color: #2b3d55; font-size: 14px; line-height: 1.55; }
 .option.selected .option-text { color: var(--blue-deep); font-weight: 600; }
 .option-check { display: flex; flex: 0 0 auto; align-items: center; justify-content: center; width: 21px; height: 21px; border-radius: 50%; background: var(--blue); color: #fff; font-size: 11px; }
+.fill-answer-wrap { margin-top: 16px; }
+.fill-input { width: 100%; height: 50px; padding: 0 14px; border: 2px solid var(--line); border-radius: 14px; background: #fbfdff; outline: 0; color: var(--ink); font-size: 16px; }
+.fill-input:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(11,99,206,0.08); }
+.fill-answer-text { padding: 10px 12px; border-radius: 9px; background: #eef8f2; color: #116b3d; font-size: 12px; line-height: 1.6; }
 .exam-hint { padding: 14px 6px 0; color: #95a2b3; font-size: 11px; text-align: center; }
 .exam-footer { position: fixed; z-index: 25; right: 0; bottom: 0; left: 50%; display: flex; gap: 8px; width: 100%; max-width: 520px; padding: 10px 14px calc(10px + env(safe-area-inset-bottom)); transform: translateX(-50%); border-top: 1px solid rgba(227,234,243,0.9); background: rgba(255,255,255,0.98); box-shadow: 0 -8px 24px rgba(17,48,84,0.05); }
 .exam-nav { flex: 0 0 70px; min-height: 44px; font-size: 12px; }
@@ -942,6 +946,13 @@ small { display: block; font-size: 12px; color: var(--muted); font-weight: 400; 
 .fi-head { background: #eef9fa; color: #47717a; font-size: 9px; font-weight: 700; }
 .fi-row strong { color: #08727c; }
 .fi-row em { color: #3e4e63; font-style: normal; }
+.study-guide-card { margin-top: 12px; padding: 15px 16px; border: 1px solid #dbe8f8; border-radius: 16px; background: #fff; box-shadow: var(--shadow); }
+.study-guide-title { margin-bottom: 8px; color: var(--blue); font-size: 13px; font-weight: 800; }
+.study-guide-row { display: grid; grid-template-columns: 58px minmax(0, 1fr); gap: 8px; padding: 8px 0; border-top: 1px solid #eef3f9; }
+.study-guide-row > span { padding-top: 1px; color: #c83f7a; font-size: 10px; font-weight: 700; }
+.study-guide-row p { color: #4d6077; font-size: 11px; line-height: 1.7; }
+.study-guide-methods { display: flex; flex-wrap: wrap; gap: 5px; }
+.study-guide-methods span { padding: 4px 7px; border-radius: 6px; background: #f3f8fd; color: #4d6077; font-size: 10px; line-height: 1.5; }
 .jp-tip { display: flex; gap: 9px; margin-top: 12px; padding: 11px 13px; border-radius: 11px; background: #fff9ed; color: #8a641f; font-size: 10px; line-height: 1.6; }
 .jp-tip strong { flex: 0 0 auto; font-size: 10px; }
 .jp-tip span { color: #9a763a; }

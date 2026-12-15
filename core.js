@@ -51,9 +51,84 @@
     return arr;
   }
 
+  function isAnswered(question, answer) {
+    if (question.type === 'multiple') {
+      return Array.isArray(answer) && answer.length > 0;
+    }
+    if (question.type === 'fill') {
+      return typeof answer === 'string' && answer.trim() !== '';
+    }
+    return typeof answer === 'number';
+  }
+
+  function normalizeFill(value) {
+    return String(value == null ? '' : value)
+      .trim()
+      .toLowerCase()
+      .replace(/\s+/g, '');
+  }
+
+  function isCorrect(question, answer) {
+    if (question.type === 'multiple') {
+      if (!Array.isArray(answer)) {
+        return false;
+      }
+      const expected = (question.answer || []).slice().sort(function (a, b) { return a - b; });
+      const actual = answer.slice().sort(function (a, b) { return a - b; });
+      return expected.length === actual.length && expected.every(function (value, index) {
+        return value === actual[index];
+      });
+    }
+    if (question.type === 'fill') {
+      const actual = normalizeFill(answer);
+      const accepted = [question.answer].concat(question.acceptable || []).map(normalizeFill);
+      return actual !== '' && accepted.indexOf(actual) !== -1;
+    }
+    return answer === question.answer;
+  }
+
+  function formatAnswer(question, answer) {
+    const options = Array.isArray(question.options) ? question.options : [];
+    if (question.type === 'multiple') {
+      if (!Array.isArray(answer) || answer.length === 0) {
+        return '未作答';
+      }
+      return answer.slice().sort(function (a, b) { return a - b; }).map(function (index) {
+        return options[index] || ('选项' + (index + 1));
+      }).join('、');
+    }
+    if (question.type === 'fill') {
+      return String(answer || '').trim() || '未作答';
+    }
+    if (typeof answer === 'number') {
+      return options[answer] || ('选项' + (answer + 1));
+    }
+    return '未作答';
+  }
+
   function buildPaper(category, count, singleMin, singleMax) {
     const bank = category.questions || [];
     const target = Math.max(0, Math.min(count || category.questionCount, bank.length));
+    if (category.typeQuotas) {
+      const picked = [];
+      Object.keys(category.typeQuotas).forEach(function (type) {
+        const quota = Math.min(category.typeQuotas[type], target - picked.length);
+        const pool = shuffle(bank.filter(function (q) { return q.type === type; }));
+        picked.push.apply(picked, pool.slice(0, Math.max(0, quota)));
+      });
+      const used = {};
+      picked.forEach(function (q) { used[q.id] = true; });
+      if (picked.length < target) {
+        const remaining = shuffle(bank.filter(function (q) { return !used[q.id]; }));
+        picked.push.apply(picked, remaining.slice(0, target - picked.length));
+      }
+      return shuffle(picked.slice(0, target)).map(function (q) {
+        return Object.assign({}, q, {
+          categoryId: category.id,
+          categoryName: category.name
+        });
+      });
+    }
     const singles = shuffle(bank.filter(function (q) { return q.type === 'single'; }));
     const judges = shuffle(bank.filter(function (q) { return q.type === 'judge'; }));
     const low = Math.min(singleMin, singleMax);
@@ -98,19 +173,20 @@
     const wrongQuestions = [];
     const details = [];
     questions.forEach(function (q, index) {
-      const userAnswer = typeof answers[index] === 'number' ? answers[index] : null;
-      const isCorrect = userAnswer === q.answer;
-      if (userAnswer === null) {
+      const userAnswer = answers[index] === undefined ? null : answers[index];
+      const correct = isCorrect(q, userAnswer);
+      const answered = isAnswered(q, userAnswer);
+      if (!answered) {
         unansweredCount += 1;
       }
-      if (isCorrect) {
+      if (correct) {
         correctCount += 1;
       } else {
         wrongQuestions.push(Object.assign({}, q, { userAnswer: userAnswer }));
       }
       details.push(Object.assign({}, q, {
         userAnswer: userAnswer,
-        isCorrect: isCorrect
+        isCorrect: correct
       }));
     });
     const total = questions.length;
@@ -155,11 +231,10 @@
 
   function decorateWrong(item) {
     const options = Array.isArray(item.options) ? item.options : [];
-    const userAnswer = typeof item.userAnswer === 'number' ? item.userAnswer : null;
     return Object.assign({}, item, {
       key: item.key || wrongKey(item),
-      correctText: options[item.answer] || '—',
-      userAnswerText: userAnswer !== null ? (options[userAnswer] || '—') : '未作答',
+      correctText: formatAnswer(item, item.answer),
+      userAnswerText: formatAnswer(item, item.userAnswer),
       categoryName: item.categoryName || (getCategory(item.categoryId) || {}).name || '考试'
     });
   }
@@ -203,8 +278,9 @@
         question: q.question,
         options: (q.options || []).slice(),
         answer: q.answer,
+        acceptable: (q.acceptable || []).slice(),
         explanation: q.explanation || '暂无解析。',
-        userAnswer: typeof q.userAnswer === 'number' ? q.userAnswer : null,
+        userAnswer: q.userAnswer === undefined ? null : q.userAnswer,
         wrongCount: existing ? (existing.wrongCount || 1) + 1 : 1,
         updatedAt: now
       };
@@ -257,6 +333,9 @@
     buildPaper: buildPaper,
     buildWrongPractice: buildWrongPractice,
     grade: grade,
+    isAnswered: isAnswered,
+    isCorrect: isCorrect,
+    formatAnswer: formatAnswer,
     formatTime: formatTime,
     formatDuration: formatDuration,
     getWrongbook: getWrongbook,
